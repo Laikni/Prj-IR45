@@ -1,0 +1,52 @@
+# ============================================================
+#  Script de résolution - bloc_operatoire.run
+#  Projet IT45 - 2026
+#
+#  Usage (depuis le répertoire contenant les fichiers) :
+#    ampl bloc_operatoire.run
+#
+#  Pour changer d'instance, modifier la ligne "data ..." ci-dessous.
+# ============================================================
+
+reset;
+
+# --- Chargement du modèle ---
+model bloc_operatoire.mod;
+
+# --- Chargement des données ---
+# Remplacer le chemin par l'instance souhaitée, par exemple :
+#   data Instances/Instance_1_n15_m2.dat;
+#   data Instances/Instance_1_n30_m3.dat;
+data Instances/Instance_1_n10_m2.dat;
+
+# --- Paramétrage du solveur Gurobi ---
+option solver gurobi;
+option gurobi_options 'timelimit=3600 mipgap=0 outlev=1';
+
+# --- Résolution ---
+solve;
+
+# --- Affichage des résultats ---
+printf "\n========================================\n";
+printf " Résultats - Bloc opératoire\n";
+printf "========================================\n";
+printf " Nombre de patients (n)  : %d\n", n;
+printf " Nombre de salles   (m)  : %d\n", m;
+printf " Makespan optimal (Cmax) : %.0f min\n\n", Cmax;
+
+printf " Affectation des interventions :\n";
+printf " %-14s %-8s %-14s %-12s\n",
+       "Intervention", "Salle", "Début (min)", "Fin (min)";
+printf " %s\n", "------------------------------------------------";
+for {i in I, k in K : x[i,k] > 0.5} {
+    printf " %-14d %-8d %-14.0f %-12.0f\n",
+           i, k, s[i], s[i] + p[i];
+}
+
+printf "\n Charge totale par salle :\n";
+printf " %-8s %-20s\n", "Salle", "Durée cumulée (min)";
+printf " %s\n", "----------------------------";
+for {k in K} {
+    printf " %-8d %-20.0f\n", k, sum{i in I} x[i,k] * p[i];
+}
+printf "========================================\n\n";
